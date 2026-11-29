@@ -6,8 +6,7 @@
         xmlns:controls="clr-namespace:ColorPickerUI.Controls;assembly=ColorPickerUI"
         xmlns:local="clr-namespace:DemoApp"
         mc:Ignorable="d"
-        Title="ColorPicker Demo" Width="1250"
-        MinWidth="1000" MinHeight="500"
+        Title="ColorPicker Demo" SizeToContent="Width" MinHeight="500"
         WindowStartupLocation="CenterScreen" Background="#FF2F3035">
 
     <Grid Margin="3">
@@ -15,7 +14,6 @@
             <ColumnDefinition Width="auto"/>
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="auto"/>
         </Grid.ColumnDefinitions>
 
         <ScrollViewer Grid.Column="0"
@@ -23,38 +21,23 @@
                       HorizontalScrollBarVisibility="Disabled"
                       VerticalAlignment="Center">
 
-            <controls:ColorPicker PickerLanguage="{Binding SelectedLanguage, Mode=TwoWay}"
-                SelectedColor="{Binding SelectedColor, Mode=TwoWay}"
-                ShowPresetColors="{Binding ShowPresetColor, Mode=TwoWay}"
-                ShowPreviewSelectedColor="{Binding ShowPreviewColor, Mode=TwoWay}"
-                Palette="{Binding ColorPalette, Mode=TwoWay}"
-                PresetCustomColors="{Binding CustomColors, Mode=OneWay}"
-                PresetColorShape="{Binding PresetColorShape, Mode=TwoWay}"
-                PresetColorSize="{Binding PresetColorSize, Mode=TwoWay}"/>
+            <controls:ColorPicker x:Name="ColorPickerControl"
+                                  PickerLanguage="{Binding SelectedLanguage, Mode=TwoWay}"
+                                  Theme="{Binding SelectedTheme, Mode=TwoWay}"
+                                  SelectedColor="{Binding SelectedColor, Mode=TwoWay}"
+                                  ShowPresetColors="{Binding ShowPresetColor, Mode=TwoWay}"
+                                  ShowPreviewSelectedColor="{Binding ShowPreviewColor, Mode=TwoWay}"
+                                  Palette="{Binding ColorPalette, Mode=TwoWay}"
+                                  PresetCustomColors="{Binding CustomColors, Mode=OneWay}"
+                                  PresetColorShape="{Binding PresetColorShape, Mode=TwoWay}"
+                                  PresetColorSize="{Binding PresetColorSize, Mode=TwoWay}"/>
 
         </ScrollViewer>
 
-        <ScrollViewer Grid.Column="3"
-                      VerticalScrollBarVisibility="Auto"
-                      HorizontalScrollBarVisibility="Disabled"
-                      VerticalAlignment="Center">
-
-            <controls:ColorPicker
-                Theme="Light" PickerLanguage="English"
-                SelectedColor="{Binding SelectedColor, Mode=TwoWay}"
-                ShowPresetColors="{Binding ShowPresetColor, Mode=TwoWay}"
-                ShowPreviewSelectedColor="{Binding ShowPreviewColor, Mode=TwoWay}"
-                Palette="{Binding ColorPalette, Mode=TwoWay}"
-                PresetCustomColors="{Binding CustomColors, Mode=OneWay}"
-                PresetColorShape="{Binding PresetColorShape, Mode=TwoWay}"
-                PresetColorSize="{Binding PresetColorSize, Mode=TwoWay}"/>
-
-        </ScrollViewer>
-
-        <ScrollViewer Grid.Column="1" HorizontalAlignment="Center" Width="300"
-                VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                Margin="10 10 10 0" Padding="0 0 10 0">
-            <StackPanel Grid.Column="1" Margin="10 0">
+        <ScrollViewer Grid.Column="1" HorizontalAlignment="Center" Width="350"
+                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      Margin="10 10 10 0" Padding="0 0 10 0">
+            <StackPanel Margin="10 0">
 
                 <TextBlock Text="Selected color" Foreground="#FFE8EAED"
                         FontSize="16" FontWeight="SemiBold"/>
@@ -177,72 +160,83 @@
             </StackPanel>
         </ScrollViewer>
 
-        <StackPanel Grid.Column="2" Margin="10 10 10 0">
+        <ScrollViewer Grid.Column="2" HorizontalAlignment="Center" Width="350"
+                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      Margin="10 10 10 0">
+            <StackPanel Margin="10 0">
 
-            <TextBlock Text="Change visibility preview selected color" Foreground="#FFE8EAED"
-                       FontSize="16" FontWeight="SemiBold" Margin="0 0 0 5"/>
+                <TextBlock Text="Change visibility preview selected color" Foreground="#FFE8EAED"
+                           FontSize="16" FontWeight="SemiBold" Margin="0 0 0 5"/>
 
-            <UniformGrid Rows="1" Margin="0 0 0 15" HorizontalAlignment="Stretch">
-                <Button Content="Visible" Width="80" Height="30" Padding="0"
-                        Command="{Binding SetVisibilityPreviewCommand}" CommandParameter="Visible"
-                        ToolTip="Visible" HorizontalAlignment="Center"/>
-                <Button Content="Hidden" Width="80" Height="30" Padding="0"
-                        Command="{Binding SetVisibilityPreviewCommand}" CommandParameter="Hidden"
-                        ToolTip="Hidden" HorizontalAlignment="Center"/>
-                <Button Content="Collapsed" Width="80" Height="30" Padding="0"
-                        Command="{Binding SetVisibilityPreviewCommand}" CommandParameter="Collapsed"
-                        ToolTip="Collapsed" HorizontalAlignment="Center"/>
-            </UniformGrid>
+                <UniformGrid Rows="1" Margin="0 0 0 15" HorizontalAlignment="Stretch">
+                    <Button Content="Visible" Width="80" Height="30" Padding="0"
+                            Command="{Binding SetVisibilityPreviewCommand}" CommandParameter="Visible"
+                            ToolTip="Visible" HorizontalAlignment="Center"/>
+                    <Button Content="Hidden" Width="80" Height="30" Padding="0"
+                            Command="{Binding SetVisibilityPreviewCommand}" CommandParameter="Hidden"
+                            ToolTip="Hidden" HorizontalAlignment="Center"/>
+                    <Button Content="Collapsed" Width="80" Height="30" Padding="0"
+                            Command="{Binding SetVisibilityPreviewCommand}" CommandParameter="Collapsed"
+                            ToolTip="Collapsed" HorizontalAlignment="Center"/>
+                </UniformGrid>
 
-            <TextBlock Text="Change visibility preset colors" Foreground="#FFE8EAED"
-                       FontSize="16" FontWeight="SemiBold" Margin="0 0 0 5"/>
+                <TextBlock Text="Change visibility preset colors" Foreground="#FFE8EAED"
+                           FontSize="16" FontWeight="SemiBold" Margin="0 0 0 5"/>
 
-            <UniformGrid Rows="1" Margin="0 0 0 15" HorizontalAlignment="Stretch">
-                <Button Content="Visible" Width="80" Height="30" Padding="0"
-                        Command="{Binding SetVisibilityPresetColorsCommand}" CommandParameter="Visible"
-                        ToolTip="Visible" HorizontalAlignment="Center"/>
-                <Button Content="Hidden" Width="80" Height="30" Padding="0"
-                        Command="{Binding SetVisibilityPresetColorsCommand}" CommandParameter="Hidden"
-                        ToolTip="Hidden" HorizontalAlignment="Center"/>
-                <Button Content="Collapsed" Width="80" Height="30" Padding="0"
-                        Command="{Binding SetVisibilityPresetColorsCommand}" CommandParameter="Collapsed"
-                        ToolTip="Collapsed" HorizontalAlignment="Center"/>
-            </UniformGrid>
+                <UniformGrid Rows="1" Margin="0 0 0 15" HorizontalAlignment="Stretch">
+                    <Button Content="Visible" Width="80" Height="30" Padding="0"
+                            Command="{Binding SetVisibilityPresetColorsCommand}" CommandParameter="Visible"
+                            ToolTip="Visible" HorizontalAlignment="Center"/>
+                    <Button Content="Hidden" Width="80" Height="30" Padding="0"
+                            Command="{Binding SetVisibilityPresetColorsCommand}" CommandParameter="Hidden"
+                            ToolTip="Hidden" HorizontalAlignment="Center"/>
+                    <Button Content="Collapsed" Width="80" Height="30" Padding="0"
+                            Command="{Binding SetVisibilityPresetColorsCommand}" CommandParameter="Collapsed"
+                            ToolTip="Collapsed" HorizontalAlignment="Center"/>
+                </UniformGrid>
 
-            <TextBlock Text="Change preset color shape" Foreground="#FFE8EAED"
-                       FontSize="16" FontWeight="SemiBold" Margin="0 0 0 5"/>
+                <TextBlock Text="Change preset color shape" Foreground="#FFE8EAED"
+                           FontSize="16" FontWeight="SemiBold" Margin="0 0 0 5"/>
 
-            <UniformGrid Rows="1" HorizontalAlignment="Stretch" Margin="0 0 0 15">
-                <Button Content="Circle" Width="80" Height="30" Margin="0 3" Padding="0"
-                        Command="{Binding SetPresetColorShapeCommand}" CommandParameter="Circle"
-                        ToolTip="Circle" HorizontalAlignment="Center"/>
-                <Button Content="Square" Width="80" Height="30" Margin="0 3" Padding="0"
-                        Command="{Binding SetPresetColorShapeCommand}" CommandParameter="Square"
-                        ToolTip="Square" HorizontalAlignment="Center"/>
-            </UniformGrid>
+                <UniformGrid Rows="1" HorizontalAlignment="Stretch" Margin="0 0 0 15">
+                    <Button Content="Circle" Width="80" Height="30" Margin="0 3" Padding="0"
+                            Command="{Binding SetPresetColorShapeCommand}" CommandParameter="Circle"
+                            ToolTip="Circle" HorizontalAlignment="Center"/>
+                    <Button Content="Square" Width="80" Height="30" Margin="0 3" Padding="0"
+                            Command="{Binding SetPresetColorShapeCommand}" CommandParameter="Square"
+                            ToolTip="Square" HorizontalAlignment="Center"/>
+                </UniformGrid>
 
-            <TextBlock Text="Change preset color item size" Foreground="#FFE8EAED"
-                       FontSize="16" FontWeight="SemiBold" Margin="0 0 0 5"/>
+                <TextBlock Text="Change preset color item size" Foreground="#FFE8EAED"
+                           FontSize="16" FontWeight="SemiBold" Margin="0 0 0 5"/>
 
-            <UniformGrid Rows="1" HorizontalAlignment="Stretch" Margin="0 0 0 15">
-                <Button Content="Small" Width="80" Height="30" Margin="0 3" Padding="0"
-                        Command="{Binding SetPresetColorSizeCommand}" CommandParameter="Small"
-                        ToolTip="Small" HorizontalAlignment="Center"/>
-                <Button Content="Normal" Width="80" Height="30" Margin="0 3" Padding="0"
-                        Command="{Binding SetPresetColorSizeCommand}" CommandParameter="Normal"
-                        ToolTip="Normal" HorizontalAlignment="Center"/>
-                <Button Content="Large" Width="80" Height="30" Margin="0 3" Padding="0"
-                        Command="{Binding SetPresetColorSizeCommand}" CommandParameter="Large"
-                        ToolTip="Large" HorizontalAlignment="Center"/>
-            </UniformGrid>
+                <UniformGrid Rows="1" HorizontalAlignment="Stretch" Margin="0 0 0 15">
+                    <Button Content="Small" Width="80" Height="30" Margin="0 3" Padding="0"
+                            Command="{Binding SetPresetColorSizeCommand}" CommandParameter="Small"
+                            ToolTip="Small" HorizontalAlignment="Center"/>
+                    <Button Content="Normal" Width="80" Height="30" Margin="0 3" Padding="0"
+                            Command="{Binding SetPresetColorSizeCommand}" CommandParameter="Normal"
+                            ToolTip="Normal" HorizontalAlignment="Center"/>
+                    <Button Content="Large" Width="80" Height="30" Margin="0 3" Padding="0"
+                            Command="{Binding SetPresetColorSizeCommand}" CommandParameter="Large"
+                            ToolTip="Large" HorizontalAlignment="Center"/>
+                </UniformGrid>
 
-            <TextBlock Text="Language" Foreground="#FFE8EAED"
-                       FontSize="16" FontWeight="SemiBold" Margin="0 0 0 5"/>
+                <TextBlock Text="Language" Foreground="#FFE8EAED"
+                           FontSize="16" FontWeight="SemiBold" Margin="0 0 0 5"/>
 
-            <ComboBox ItemsSource="{x:Static controls:ColorPicker.AvailableLanguages}"
-                      DisplayMemberPath="DisplayName" SelectedValuePath="Language"
-                      SelectedValue="{Binding SelectedLanguage, Mode=TwoWay}"/>
+                <ComboBox ItemsSource="{x:Static controls:ColorPicker.AvailableLanguages}"
+                          DisplayMemberPath="DisplayName" SelectedValuePath="Language"
+                          SelectedValue="{Binding SelectedLanguage, Mode=TwoWay}"/>
+            
+                <TextBlock Text="Theme" Foreground="#FFE8EAED"
+                           FontSize="16" FontWeight="SemiBold" Margin="0 0 0 5"/>
 
-        </StackPanel>
+                <ComboBox ItemsSource="{Binding AvailableThemes, ElementName=ColorPickerControl}"
+                          DisplayMemberPath="DisplayName" SelectedValuePath="Theme"
+                          SelectedValue="{Binding SelectedTheme, Mode=TwoWay}"/>
+            
+            </StackPanel>
+        </ScrollViewer>
     </Grid>
 </Window>

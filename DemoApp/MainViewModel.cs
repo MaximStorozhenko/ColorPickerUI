@@ -113,6 +113,21 @@ namespace DemoApp
             }
         }
 
+        private ColorPickerTheme selectedTheme = ColorPickerTheme.Dark;
+            
+        public ColorPickerTheme SelectedTheme
+        {
+            get => selectedTheme;
+            set
+            {
+                if(selectedTheme == value) return;
+                
+                selectedTheme = value;
+                OnPropertyChanged();
+            }
+        }
+
+
 
         private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
