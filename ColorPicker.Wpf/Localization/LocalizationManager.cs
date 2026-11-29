@@ -1,6 +1,8 @@
 ﻿using ColorPickerUI.Enums;
+using ColorPickerUI.Themes;
 using System.ComponentModel;
 using System.Globalization;
+using System.Security.RightsManagement;
 
 namespace ColorPickerUI.Localization
 {
@@ -49,12 +51,39 @@ namespace ColorPickerUI.Localization
         new ColorPickerLanguageOption(language.Key, GetNativeLanguageName(language.Value)))).ToArray();
 
         /// <summary>
+        /// Stores the available theme options with localized display names.
+        /// </summary>
+        private readonly List<ThemeOption> availableThemes;
+
+        /// <summary>
+        /// Gets the available themes with display names localized
+        /// according to the current culture.
+        /// </summary>
+        public IReadOnlyList<ThemeOption> AvailableThemes => availableThemes;
+
+        public string Apply_Text => GetString(nameof(Strings.Apply));
+        public string ApplyToolTip_Text => GetString(nameof(Strings.ApplyColor));
+        public string Copy_Text => GetString(nameof(Strings.Copy));
+        public string Eyedropper_Text => GetString(nameof(Strings.Eyedropper));
+        public string PresetColors_Text => GetString(nameof(Strings.PresetColors)).ToUpper();
+
+        public LocalizationManager()
+        {
+            availableThemes =
+            [
+                new(ColorPickerTheme.Dark, GetString(nameof(Strings.ThemeDark))),
+                new(ColorPickerTheme.Light, GetString(nameof(Strings.ThemeLight)))
+            ];
+        }
+
+        /// <summary>
         /// Updates the localization culture.
         /// </summary>
         /// <param name="culture">The culture to apply.</param>
         internal void ChangeCulture(CultureInfo culture)
         {
             Culture = culture;
+            UpdateAvailableThemes();
         }
 
         /// <summary>
@@ -68,11 +97,39 @@ namespace ColorPickerUI.Localization
             return Strings.ResourceManager.GetString(key, Culture) ?? key;
         }
 
-        public string Apply_Text => GetString(nameof(Strings.Apply));
-        public string ApplyToolTip_Text => GetString(nameof(Strings.ApplyColor));
-        public string Copy_Text => GetString(nameof(Strings.Copy));
-        public string Eyedropper_Text => GetString(nameof(Strings.Eyedropper));
-        public string PresetColors_Text => GetString(nameof(Strings.PresetColors)).ToUpper();
+        /// <summary>
+        /// Updates the available themes using the current localization culture.
+        /// </summary>
+        private void UpdateAvailableThemes()
+        {
+            availableThemes[0].UpdateDisplayName(
+                GetString(nameof(Strings.ThemeDark)));
+
+            availableThemes[1].UpdateDisplayName(
+                GetString(nameof(Strings.ThemeLight)));
+
+            foreach(ThemeOption option in availableThemes)
+            {
+                option.UpdateDisplayName(GetThemeDisplayName(option.Theme));
+            }
+        }
+
+        /// <summary>
+        /// Gets the localized display name of the specified theme.
+        /// </summary>
+        /// <param name="theme">The theme identifier.</param>
+        /// <returns>The localized theme name.</returns>
+        private string GetThemeDisplayName(ColorPickerTheme theme)
+        {
+            string resourceKey = theme switch
+            {
+                ColorPickerTheme.Dark => nameof(Strings.ThemeDark),
+                ColorPickerTheme.Light => nameof(Strings.ThemeLight),
+                _ => theme.ToString()
+            };
+
+            return GetString(resourceKey);
+        }
 
         /// <summary>
         /// Gets the culture associated with the specified language.

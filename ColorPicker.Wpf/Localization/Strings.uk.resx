@@ -132,4 +132,10 @@
   <data name="PresetColors" xml:space="preserve">
     <value>Готові кольори</value>
   </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Темна</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Світла</value>
+  </data>
 </root>

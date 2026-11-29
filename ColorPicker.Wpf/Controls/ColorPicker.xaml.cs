@@ -3,6 +3,7 @@ using ColorPickerUI.Helpers;
 using ColorPickerUI.Localization;
 using ColorPickerUI.Models;
 using ColorPickerUI.Services;
+using ColorPickerUI.Themes;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Diagnostics;
@@ -240,6 +241,12 @@ namespace ColorPickerUI.Controls
         /// Gets the list of languages supported by the ColorPicker control.
         /// </summary>
         public static IReadOnlyList<ColorPickerLanguageOption>? AvailableLanguages => LocalizationManager.AvailableLanguages;
+
+        /// <summary>
+        /// Gets the available themes with localized display names
+        /// based on the current <see cref="PickerLanguage"/>.
+        /// </summary>
+        public IReadOnlyList<ThemeOption> AvailableThemes => localizationManager.AvailableThemes;
 
         /// <summary>
         /// Gets the collection of preset colors currently displayed by the control.
