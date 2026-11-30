@@ -99,6 +99,36 @@ namespace DemoApp
             }
         }
 
+        private ColorPickerLanguage selectedLanguage = ColorPickerLanguage.Auto;
+
+        public ColorPickerLanguage SelectedLanguage
+        {
+            get => selectedLanguage;
+            set
+            {
+                if (selectedLanguage == value) return;
+
+                selectedLanguage = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private ColorPickerTheme selectedTheme = ColorPickerTheme.Dark;
+            
+        public ColorPickerTheme SelectedTheme
+        {
+            get => selectedTheme;
+            set
+            {
+                if(selectedTheme == value) return;
+                
+                selectedTheme = value;
+                OnPropertyChanged();
+            }
+        }
+
+
+
         private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));

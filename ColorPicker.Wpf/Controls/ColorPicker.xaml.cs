@@ -1,10 +1,13 @@
 ﻿using ColorPickerUI.Enums;
 using ColorPickerUI.Helpers;
+using ColorPickerUI.Localization;
 using ColorPickerUI.Models;
 using ColorPickerUI.Services;
+using ColorPickerUI.Themes;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Diagnostics;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -169,6 +172,47 @@ namespace ColorPickerUI.Controls
             get => (Visibility)GetValue(ShowPreviewSelectedColorProperty);
             set => SetValue(ShowPreviewSelectedColorProperty, value);
         }
+
+        /// <summary>
+        /// Identifies the <see cref="Theme"/> dependency property.
+        /// </summary>
+        public static readonly DependencyProperty ThemeProperty =
+            DependencyProperty.Register(
+                nameof(Theme),
+                typeof(ColorPickerTheme),
+                typeof(ColorPicker),
+                new FrameworkPropertyMetadata(ColorPickerTheme.Dark, OnThemeChanged));
+
+        /// <summary>
+        /// Gets or sets the visual theme of the color picker.
+        /// </summary>
+        /// <remarks>
+        /// The default theme is <see cref="ColorPickerTheme.Dark"/>.
+        /// </remarks>
+        public ColorPickerTheme Theme
+        {
+            get => (ColorPickerTheme)GetValue(ThemeProperty);
+            set => SetValue(ThemeProperty, value);
+        }
+
+        /// <summary>
+        /// Identifies the Language dependency property.
+        /// </summary>
+        public static readonly DependencyProperty PickerLanguageProperty =
+            DependencyProperty.Register(
+                nameof(PickerLanguage),
+                typeof(ColorPickerLanguage),
+                typeof(ColorPicker),
+                new FrameworkPropertyMetadata(ColorPickerLanguage.Auto, OnPickerLanguageChanged));
+
+        /// <summary>
+        /// Gets or sets the language used by the color picker.
+        /// </summary>
+        public ColorPickerLanguage PickerLanguage
+        {
+            get => (ColorPickerLanguage)GetValue(PickerLanguageProperty);
+            set => SetValue(PickerLanguageProperty, value);
+        }
         #endregion
 
         private double hue = 210;
@@ -181,6 +225,28 @@ namespace ColorPickerUI.Controls
         private bool _isUpdatingFromHsv;
 
         private EyedropperWindow? eyedropperWindow;
+
+        private readonly LocalizationManager localizationManager;
+
+        /// <summary>
+        /// Gets the localization provider used to display translated text.
+        /// </summary>
+        /// <remarks>
+        /// This property is primarily intended for internal XAML bindings.
+        /// The localization is managed automatically by the ColorPicker control.
+        /// </remarks>
+        public IColorPickerLocalization Localization { get; }
+
+        /// <summary>
+        /// Gets the list of languages supported by the ColorPicker control.
+        /// </summary>
+        public static IReadOnlyList<ColorPickerLanguageOption>? AvailableLanguages => LocalizationManager.AvailableLanguages;
+
+        /// <summary>
+        /// Gets the available themes with localized display names
+        /// based on the current <see cref="PickerLanguage"/>.
+        /// </summary>
+        public IReadOnlyList<ThemeOption> AvailableThemes => localizationManager.AvailableThemes;
 
         /// <summary>
         /// Gets the collection of preset colors currently displayed by the control.
@@ -201,7 +267,18 @@ namespace ColorPickerUI.Controls
         /// </summary>
         public ColorPicker()
         {
+            localizationManager = new();
+            Localization = localizationManager;
+
             InitializeComponent();
+
+            ApplyLanguage(PickerLanguage);
+
+            CopyContextMenu.Resources.MergedDictionaries.Add(
+                new ResourceDictionary
+                {
+                    Source = new Uri("/ColorPickerUI;component/Themes/DarkTheme.xaml", UriKind.Relative)
+                });
 
             SetCurrentValue(PresetCustomColorsProperty, new ObservableCollection<Color>());
 
@@ -232,6 +309,25 @@ namespace ColorPickerUI.Controls
             if(ColorPalettes.All.TryGetValue(Palette, out ColorPalette palette))
                 foreach(Color color in palette.Colors)
                     DisplayedPresetColors.Add(color);
+        }
+
+        /// <summary>
+        /// Handles changes to the PickerLanguage dependency property.
+        /// </summary>
+        private static void OnPickerLanguageChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is ColorPicker control)
+                control.ApplyLanguage((ColorPickerLanguage)e.NewValue);
+        }
+
+        /// <summary>
+        /// Handles changes to the selected color theme
+        /// and updates the control
+        /// </summary>
+        private static void OnThemeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is ColorPicker control)
+                control.ApplyTheme((ColorPickerTheme)e.NewValue);
         }
 
         /// <summary>
@@ -270,6 +366,52 @@ namespace ColorPickerUI.Controls
                 newColors.CollectionChanged += picker.PresetCustomColors_CollectionChanged;
 
             picker.UpdatePresetColors();
+        }
+
+        /// <summary>
+        /// Applies the specified language to the color picker.
+        /// </summary>
+        /// <param name="language">The language to apply.</param>
+        private void ApplyLanguage(ColorPickerLanguage language)
+        {
+            CultureInfo culture = LocalizationManager.GetCulture(language);
+            localizationManager.ChangeCulture(culture);
+        }
+
+        /// <summary>
+        /// Applies the specified visual theme to the color picker.
+        /// </summary>
+        /// <param name="theme">The theme to apply.</param>
+        /// <remarks>
+        /// Replaces the current theme resource dictionary while preserving
+        /// other resources defined by the control.
+        /// </remarks>
+        private void ApplyTheme(ColorPickerTheme theme)
+        {
+            string themeFile = theme switch
+            {
+                ColorPickerTheme.Dark => "DarkTheme.xaml",
+                ColorPickerTheme.Light => "LightTheme.xaml",
+                _ => "DarkThem.xaml"
+            };
+
+            Resources.MergedDictionaries.Clear();
+
+            Resources.MergedDictionaries.Add(
+                new ResourceDictionary
+                {
+                    Source = new Uri($"/ColorPickerUI;component/Themes/{themeFile}", UriKind.Relative)
+                });
+
+            CopyContextMenu.Resources.MergedDictionaries.Clear();
+
+            CopyContextMenu.Resources.MergedDictionaries.Add(
+                new ResourceDictionary
+                {
+                    Source = new Uri(
+                        $"/ColorPickerUI;component/Themes/{themeFile}",
+                        UriKind.Relative)
+                });
         }
 
         /// <summary>
@@ -657,6 +799,7 @@ namespace ColorPickerUI.Controls
 
             eyedropperWindow = new();
             eyedropperWindow.Owner = Window.GetWindow(this);
+            eyedropperWindow.ApplyTheme(Theme);
             eyedropperWindow.ColorPicked += color =>
             {
                 SelectedColor = color;
